@@ -186,3 +186,20 @@ colibri подписывает импортированные GGUF именем 
 Скрипты в этом репозитории — MIT (см. `LICENSE`). Модели распространяются под своими лицензиями
 (Qwen community, Apache-2.0 и т.д.), abliterated-версии — на ответственность пользователя:
 фильтры отказов удалены, качество на сложных инструкциях может отличаться.
+## Публикация на GitHub
+
+Локальный репозиторий уже инициализирован и закоммичен. Варианты:
+
+**Через сайт**
+
+1. Создать пустой репозиторий: <https://github.com/new> → имя `colibri-local-kit`, public, **без** README.
+2. Запустить `tools\push-to-github.cmd` (при первом push Git Credential Manager откроет вход в GitHub).
+
+**Через GitHub CLI**
+
+```powershell
+winget install --id GitHub.cli -e
+gh auth login
+cd D:\Users\EvGeN\Desktop\colibri-local-kit
+gh repo create colibri-local-kit --public --source . --push
+```
