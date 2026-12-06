@@ -36,7 +36,7 @@ dense-часть на карте, эксперты частично в VRAM/RAM,
    (CUDA-архив — поверх, он добавляет `coli_cuda.dll`).
 2. **Команда `coli`**: создать `%USERPROFILE%\bin`, положить туда `coli.cmd`-обёртку
    (пример ниже) и добавить папку в `PATH`.
-3. **Модели**: запустить `scripts\colibri-night-install.cmd` (качает и импортирует 4 модели, ~82 ГБ),
+3. **Модели**: запустить `scripts\colibri-night-install.cmd` (качает и импортирует 5 моделей, ~104 ГБ),
    или импортировать вручную любые GGUF: `coli import <file.gguf> --out F:\colibri-models\<name>-model`.
 4. **Запуск**: `scripts\colibri-cli.bat` → выбрать модель стрелками → `Enter`.
 
@@ -93,6 +93,7 @@ New-Item -ItemType Junction -Path "$env:USERPROFILE\colibri-models" -Target "F:\
 | Inkling-2-Mini abliterated (26B-A3.4B) | 18 ГБ | 20–25 tok/s | картинки/скриншоты + инструменты |
 | Qwen3.8-27B abliterated (dense) | 17 ГБ | 6–8 tok/s | один сложный вопрос без спешки |
 | Ternary-Bonsai-2-9B | 2.6 ГБ | ~50 tok/s | быстрые мелочи, перевод, целиком в VRAM |
+| RavenX-CyberAgent 35B v5.1 (Q4_K_M) | 21.7 ГБ | 15–21 tok/s | пентест/red team: методология, PoC, разбор логов, tool-calling |
 
 Ссылки на репозитории и точные имена файлов — в `scripts/colibri-night-install.ps1`
 (там же размеры для проверки докачки).
@@ -104,7 +105,7 @@ New-Item -ItemType Junction -Path "$env:USERPROFILE\colibri-models" -Target "F:\
  H         - полное описание     V     - VRAM/контекст
  O         - оптимизация         U     - разморозить приложения
  S         - остановить сервер   R     - обновить статусы
- 1..6      - быстрый запуск      ?     - справка        Q/Esc - выход
+ 1..7      - быстрый запуск      ?     - справка        Q/Esc - выход
 ```
 
 `V` — профили контекста (0 = как у модели, 1 = 16k, 2 = 32k, 3 = 64k, 4 = 128k; `G` — ручной бюджет
@@ -118,7 +119,7 @@ DWM, сам CLI и DeepSeek Harness исключены. Список замор�
 
 ## Ночной установщик
 
-`scripts\colibri-night-install.cmd` — ставит 4 модели (~82 ГБ) без участия пользователя:
+`scripts\colibri-night-install.cmd` — ставит 5 моделей (~104 ГБ; если 4 уже стоят — докачает ~57 ГБ) без участия пользователя:
 скачивает с докачкой (`huggingface_hub`), проверяет размеры, импортирует, настраивает движок,
 блокирует сон Windows, пишет лог на рабочий стол. Повторный запуск продолжает с места обрыва.
 
@@ -161,6 +162,28 @@ colibri подписывает импортированные GGUF именем 
 
 Запуск: `powershell -ExecutionPolicy Bypass -File tools\fix-model-names.ps1`.
 После обновления colibri (новая папка runtime) патч нужно применить снова.
+
+
+## Пентест и red team
+
+Основная модель — **RavenX-CyberAgent 35B v5.1** (Q4_K_M, 21.7 ГБ):
+security-файнтюн Huihui Qwen3.6-35B-A3B abliterated (дистилляция Claude-4.7-Opus),
+архитектура `qwen35moe` — импортируется в colibri как есть, ~15–21 tok/s на 8 ГБ VRAM.
+Tool-calling, MCP, RATH, CVSS/CWE/MITRE.
+
+Распределение задач:
+
+| Этап | Модель |
+|---|---|
+| методология, план, разбор сканов, цепочки атак | RavenX или Flint |
+| PoC, эксплойты, скрипты, парсеры | KAT-Coder + RavenX |
+| отчёт, CVSS, рекомендации | Huihui Qwen3.6-35B |
+| быстрые команды/синтаксис | Bonsai |
+| скриншоты Burp/консоли | Inkling-2-Mini |
+
+Подключение: OpenAI API `http://127.0.0.1:8000/v1` (model id — `coli status`) в Cline / Continue /
+Open WebUI / свой агент. Только авторизованные цели; CVE и версии из локальных abliterated-моделей
+всегда проверяй.
 
 ## Известные проблемы
 

@@ -112,6 +112,24 @@ $About[6] = @(
     'ПРАКТИКА: почти не грузит диск и RAM - хорош как зажигалка.'
 )
 
+$About[7] = @(
+    'ЧТО ЭТО: security-файнтюн Huihui Qwen3.6-35B-A3B abliterated (дистилляция Claude-4.7-Opus) под pentest, bug bounty и red team: tool-calling, MCP, RATH, CVSS/CWE/MITRE.',
+    '',
+    'ЛУЧШЕ ВСЕГО:',
+    ' - методология тестирования, план работ, цепочки атак;',
+    ' - разбор вывода nmap / ffuf / sqlmap / Burp, приоритизация находок;',
+    ' - PoC и эксплойты, payload-логика, обходы фильтров;',
+    ' - bug bounty и red-team сценарии, агентные цепочки.',
+    '',
+    'СЛАБО:',
+    ' - как любой abliterated/файнтюн, выдумывает CVE-номера и версии - проверяй;',
+    ' - обычный чат и творчество хуже, чем у Huihui;',
+    ' - tool-calling в формате Qwen-XML - проверь совместимость своего агента.',
+    '',
+    'ПРАКТИКА: 32k контекста, подключение через OpenAI API (http://127.0.0.1:8000/v1).',
+    'Только авторизованные цели. Скорость как у KAT/Huihui: 15-21 tok/s.'
+)
+
 $HelpLines = @(
     'ОБЩИЕ ПРАВИЛА',
     '',
@@ -136,7 +154,7 @@ $HelpLines = @(
     '  V          - контекст/VRAM: 16k..128k профили, ручной бюджет VRAM (G)',
     '  O          - оптимизация: заморозить (по умолчанию) или закрыть лишние приложения',
     '  U          - разморозить приложения, замороженные кнопкой O',
-    '  1..6       - быстрый запуск по номеру',
+    '  1..7       - быстрый запуск по номеру',
     '  Q / Esc    - выход',
     '',
     'ОПТИМИЗАЦИЯ: ЧТО ЕЩЁ ПОМОГАЕТ',
@@ -157,6 +175,7 @@ $Models = @(
     [pscustomobject]@{ Num = 4; Name = 'Inkling-2-Mini abliterated 26B'; Speed = '20-25 tok/s'; Tasks = 'картинки, инструменты'; Examples = 'что на скриншоте'; Dir = 'F:\colibri-models\inkling-mini-abl-model'; Ctx = 32768 },
     [pscustomobject]@{ Num = 5; Name = 'Qwen3.8-27B abliterated dense'; Speed = '6-8 tok/s'; Tasks = 'сложные вопросы'; Examples = 'разбор, эссе, объяснение'; Dir = 'F:\colibri-models\qwen38-27b-abl-model'; Ctx = 32768 },
     [pscustomobject]@{ Num = 6; Name = 'Ternary-Bonsai-2-9B'; Speed = '~50 tok/s'; Tasks = 'быстрые мелочи'; Examples = 'перевод, короткий ответ'; Dir = 'F:\colibri-models\bonsai-9b'; Ctx = 65536 }
+    [pscustomobject]@{ Num = 7; Name = 'RavenX-CyberAgent 35B v5.1'; Speed = '15-21 tok/s'; Tasks = 'пентест, PoC, агент'; Examples = 'план атаки, разбор логов'; Dir = 'F:\colibri-models\ravenx-pentest-model'; Ctx = 32768 }
 )
 
 function Read-Key {
@@ -235,7 +254,7 @@ function Show-Table([int]$idx) {
     Write-Host ''
     Write-Host ('  ' + ('=' * 100)) -ForegroundColor DarkGray
     Write-Host '  Up/Down - выбор   Enter - запустить   H - описание   S - стоп серверу   R - обновить' -ForegroundColor Gray
-    Write-Host '  1..6 - запуск  V - VRAM/контекст  O - заморозить/закрыть лишнее  U - разморозить  ? - справка  Q - выход' -ForegroundColor Gray
+    Write-Host '  1..7 - запуск  V - VRAM/контекст  O - заморозить/закрыть лишнее  U - разморозить  ? - справка  Q - выход' -ForegroundColor Gray
 }
 
 function Wrap([string]$text, [int]$width) {
@@ -347,7 +366,7 @@ while ($true) {
         default {
             $c = [string]$k.KeyChar
             if ([string]$k.Key -eq 'OemQuestion') { Show-Help $true }
-            elseif ($c -match '^[1-6]$') { $n = [int]$c; Invoke-Launch $Models[$n - 1] }
+            elseif ($c -match '^[1-7]$') { $n = [int]$c; Invoke-Launch $Models[$n - 1] }
         }
     }
 }

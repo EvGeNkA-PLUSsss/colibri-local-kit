@@ -39,13 +39,13 @@ function Invoke-Py {
 
 $Sleep = $null
 try {
-    Log '===== colibri: ночная установка (4 abliterated-модели) ====='
+    Log '===== colibri: ночная установка (5 abliterated-моделей) ====='
     Log ('Лог: ' + $Log)
 
     if (-not (Test-Path $Root)) { New-Item -ItemType Directory -Force -Path $Root | Out-Null }
     $freeGb = [math]::Round((Get-PSDrive F).Free / 1GB, 1)
-    Log ('Свободно на F: {0} ГиБ, нужно около 90 ГиБ' -f $freeGb)
-    if ($freeGb -lt 90) { throw ('мало места на F: свободно {0} ГиБ' -f $freeGb) }
+    Log ('Свободно на F: {0} ГиБ, нужно около 65 ГиБ' -f $freeGb)
+    if ($freeGb -lt 65) { throw ('мало места на F: свободно {0} ГиБ' -f $freeGb) }
 
     $sig   = '[DllImport("kernel32.dll", SetLastError=true)] public static extern uint SetThreadExecutionState(uint esFlags);'
     $Sleep = Add-Type -Name PowerKeepAwake -Namespace Win32 -MemberDefinition $sig -PassThru
@@ -139,6 +139,19 @@ try {
             MinBytes   = 17000000000
             Status     = 'не начато'
         }
+        @{
+            Name       = 'RavenX-CyberAgent 35B v5.1 Q4_K_M (pentest / red team)'
+            Repo       = 'deadbydawn101/RavenX-CyberAgent-Qwen3.6-35B-A3B-Opus-4.7-OpenMythos-Pentester-BugHunter-RATH-GGUF'
+            Patterns   = @('RavenX-CyberAgent-35B-v5.1-Q4_K_M.gguf')
+            Dir        = (Join-Path $Root 'ravenx-pentest')
+            Gguf       = (Join-Path $Root 'ravenx-pentest\RavenX-CyberAgent-35B-v5.1-Q4_K_M.gguf')
+            Out        = (Join-Path $Root 'ravenx-pentest-model')
+            ImportArgs = @()
+            Friendly   = 'RavenX-CyberAgent 35B v5.1'
+            FriendlySize = '35B-A3B'
+            MinBytes   = 21000000000
+            Status     = 'не начато'
+        }
     )
 
     $FriendlyNames = @{
@@ -146,6 +159,7 @@ try {
         'kat-coder-abl-model'     = @('KAT-Coder-V2.5 abliterated 35B', '35B-A3B')
         'inkling-mini-abl-model'  = @('Inkling-2-Mini abliterated 26B', '26B-A3.4B')
         'qwen38-27b-abl-model'    = @('Qwen3.8-27B abliterated', '27B')
+        'ravenx-pentest-model'    = @('RavenX-CyberAgent 35B v5.1', '35B-A3B')
     }
     foreach ($m in $Models) {
         Log ''
