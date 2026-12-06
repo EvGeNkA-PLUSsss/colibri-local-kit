@@ -1,0 +1,9 @@
+# logs and local state
+*.log
+*.tmp
+*.part
+.coli_usage
+.coli_analysis.json
+# windows
+Thumbs.db
+desktop.ini
