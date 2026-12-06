@@ -1,6 +1,6 @@
 ﻿# colibri-night-install.ps1  (v2)
 # Flint: orcarouter's repo is gated (401) - using the ungated mirror johnlockejrr/Flint-v1.1-abliterated-GGUF
-# Ночная установка четырёх abliterated-моделей на F: без участия пользователя.
+# Ночная установка пяти abliterated-моделей на F: без участия пользователя.
 # Запуск: двойной клик по colibri-night-install.cmd (оба файла в одной папке).
 # Идемпотентно: повторный запуск докачивает недокачанное и пропускает готовое.
 # Сервер не запускает: только скачивает, импортирует и настраивает движок.
@@ -43,9 +43,6 @@ try {
     Log ('Лог: ' + $Log)
 
     if (-not (Test-Path $Root)) { New-Item -ItemType Directory -Force -Path $Root | Out-Null }
-    $freeGb = [math]::Round((Get-PSDrive F).Free / 1GB, 1)
-    Log ('Свободно на F: {0} ГиБ, нужно около 65 ГиБ' -f $freeGb)
-    if ($freeGb -lt 65) { throw ('мало места на F: свободно {0} ГиБ' -f $freeGb) }
 
     $sig   = '[DllImport("kernel32.dll", SetLastError=true)] public static extern uint SetThreadExecutionState(uint esFlags);'
     $Sleep = Add-Type -Name PowerKeepAwake -Namespace Win32 -MemberDefinition $sig -PassThru
@@ -161,6 +158,24 @@ try {
         'qwen38-27b-abl-model'    = @('Qwen3.8-27B abliterated', '27B')
         'ravenx-pentest-model'    = @('RavenX-CyberAgent 35B v5.1', '35B-A3B')
     }
+    # место: считаем только то, что реально надо докачать
+    $needBytes = 0
+    foreach ($m in $Models) {
+        $have = 0
+        if (Test-Path $m.Gguf) { try { $have = (Get-Item $m.Gguf).Length } catch { } }
+        if ($have -lt $m.MinBytes) { $needBytes += $m.MinBytes }
+    }
+    $freeGb = [math]::Round((Get-PSDrive F).Free / 1GB, 1)
+    if ($needBytes -eq 0) {
+        Log ('Все файлы уже скачаны, место не нужно. Свободно на F: {0:N1} ГиБ' -f $freeGb)
+    } else {
+        $needGb = [math]::Round($needBytes / 1GB, 1)
+        Log ('Место: надо докачать ~{0:N1} ГиБ, свободно {1:N1} ГиБ' -f $needGb, $freeGb)
+        if (($freeGb - $needGb) -lt 3) {
+            throw ('мало места на F: свободно {0:N1} ГиБ, надо {1:N1} ГиБ + запас 3 ГиБ' -f $freeGb, $needGb)
+        }
+    }
+
     foreach ($m in $Models) {
         Log ''
         Log ('=== ' + $m.Name + ' ===')
@@ -230,6 +245,7 @@ try {
     [void](Invoke-Native $Coli @('status'))
 }
 catch {
+    [void]$script:Failed.Add('КРИТИЧЕСКАЯ ОШИБКА')
     Log ('КРИТИЧЕСКАЯ ОШИБКА: ' + $_.Exception.Message)
 }
 finally {
@@ -237,7 +253,7 @@ finally {
     Log '===== ИТОГ ====='
     if ($Models) { foreach ($m in $Models) { Log ('{0}: {1}' -f $m.Name, $m.Status) } }
     if ($script:Failed.Count -eq 0) {
-        Log 'Все модели готовы. Переключаться: colibri-menu.cmd (двойной клик).'
+        Log 'Все модели готовы. Переключаться: colibri-cli.bat (двойной клик).'
     } else {
         Log ('Проблемы: ' + ($script:Failed -join '; '))
         Log 'Запусти этот скрипт ещё раз: докачает и доимпортирует.'
